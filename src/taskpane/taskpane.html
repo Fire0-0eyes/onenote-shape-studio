@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OneNote Shape Studio</title>
+  <!-- Official Microsoft Office.js API -->
+  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js" type="text/javascript"></script>
+  <link rel="stylesheet" href="taskpane.css"/>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="app-header">
+      <div class="brand-cluster">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" stroke-width="2" fill="rgba(255,255,255,0.18)"/>
+            <polyline points="3,7 12,12 21,7" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="12" y1="12" x2="12" y2="22" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Shape Studio</h1>
+          <span id="host-status" class="host-pill" title="Detected host environment">Detecting host...</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-import-svg" class="icon-btn" type="button" title="Import & Sanitize Custom SVG" aria-label="Import Custom SVG">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </button>
+        <button id="btn-open-custom" class="icon-btn"
+        type="button" title="Create Custom Shape"
+        aria-label="Create Custom Shape">
+  +
+</button>
+        <button id="btn-theme-toggle" class="icon-btn" type="button" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
+          <svg id="icon-theme-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="icon-theme-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search & Category Filter Ribbon -->
+    <section class="filter-bar" aria-label="Shape Search and Categories">
+      <div class="search-box">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="search-input" type="search" placeholder="Search cube, resistor, arrow, flowchart..." autocomplete="off" spellcheck="false"/>
+        <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="Clear search">&times;</button>
+      </div>
+
+      <nav id="category-tabs" class="category-strip" role="tablist" aria-label="Shape Categories">
+        <button class="cat-pill active" data-category="all" role="tab" aria-selected="true">All</button>
+        <button class="cat-pill" data-category="favorites" role="tab" aria-selected="false">★ Favorites</button>
+        <button class="cat-pill" data-category="recent" role="tab" aria-selected="false">Recent</button>
+        <button class="cat-pill" data-category="basic" role="tab" aria-selected="false">Basic</button>
+        <button class="cat-pill" data-category="lines" role="tab" aria-selected="false">Lines</button>
+        <button class="cat-pill" data-category="arrows" role="tab" aria-selected="false">Arrows</button>
+        <button class="cat-pill" data-category="flowchart" role="tab" aria-selected="false">Flowchart</button>
+        <button class="cat-pill" data-category="3d" role="tab" aria-selected="false">3D Geometry</button>
+        <button class="cat-pill" data-category="math" role="tab" aria-selected="false">Math</button>
+        <button class="cat-pill" data-category="decorative" role="tab" aria-selected="false">Stars & Callouts</button>
+        <button class="cat-pill" data-category="science" role="tab" aria-selected="false">Science</button>
+      </nav>
+    </section>
+
+    <!-- Main Scrollable Workspace -->
+    <main class="workspace">
+      <!-- Gallery Meta Header -->
+      <div class="section-meta">
+        <span id="gallery-heading" class="section-title">All Shapes</span>
+        <span id="shape-count" class="count-badge">0 shapes</span>
+      </div>
+
+      <!-- Shape Preview Grid -->
+      <div id="shape-grid" class="shape-grid" role="listbox" aria-label="Available shapes"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state hidden">
+        <p class="empty-title">No matching shapes found</p>
+        <p class="empty-sub">Try searching for "cube", "arrow", "triangle", or "circuit".</p>
+        <button id="btn-reset-filters" class="btn btn-secondary" type="button">Reset Filters</button>
+      </div>
+    </main>
+
+    <!-- Docked Live Preview & Customization Studio -->
+    <section id="customizer-panel" class="customizer-dock" aria-label="Shape Customizer">
+      <div class="dock-header">
+        <div class="dock-title-group">
+          <span id="selected-shape-name" class="selected-name">Select a shape</span>
+          <span id="selected-shape-cat" class="selected-cat">Basic</span>
+        </div>
+        <button id="btn-toggle-dock" class="icon-btn-sm" type="button" title="Expand or Collapse Customizer" aria-expanded="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="dock-body" class="dock-body">
+        <!-- Live Preview Stage + Quick Swatches -->
+        <div class="preview-row">
+          <div class="preview-stage" title="Live rendered preview">
+            <div id="live-preview-container" class="live-preview-box"></div>
+            <span id="preview-dims-label" class="dims-overlay">160 × 160 px</span>
+          </div>
+
+          <div class="quick-controls">
+            <span class="micro-label">Theme Palette</span>
+            <div id="palette-swatches" class="swatch-grid">
+              <button type="button" class="swatch" data-fill="#0078D4" data-stroke="#004578" style="background:#0078D4" title="Fluent Blue"></button>
+              <button type="button" class="swatch" data-fill="#7719AA" data-stroke="#4B0E6E" style="background:#7719AA" title="OneNote Purple"></button>
+              <button type="button" class="swatch" data-fill="#107C10" data-stroke="#094509" style="background:#107C10" title="Emerald Green"></button>
+              <button type="button" class="swatch" data-fill="#D83B01" data-stroke="#8E2700" style="background:#D83B01" title="Coral Orange"></button>
+              <button type="button" class="swatch" data-fill="#FFB900" data-stroke="#9A6F00" style="background:#FFB900" title="Amber Gold"></button>
+              <button type="button" class="swatch" data-fill="#E81123" data-stroke="#8F0A15" style="background:#E81123" title="Crimson Red"></button>
+              <button type="button" class="swatch" data-fill="#008272" data-stroke="#004B41" style="background:#008272" title="Teal"></button>
+              <button type="button" class="swatch" data-fill="#F3F2F1" data-stroke="#323130" style="background:#F3F2F1" title="Slate Light"></button>
+            </div>
+
+            <div class="toggle-pills">
+              <label class="checkbox-chip" title="Add soft drop shadow">
+                <input id="ctrl-shadow" type="checkbox"/>
+                <span>Shadow</span>
+              </label>
+              <label class="checkbox-chip" title="Lock width/height proportions">
+                <input id="ctrl-aspect-lock" type="checkbox" checked/>
+                <span>Lock Ratio</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customizer Tabs -->
+        <div class="subtabs" role="tablist">
+          <button type="button" class="subtab active" data-subtab="style">Fill & Outline</button>
+          <button type="button" class="subtab" data-subtab="transform">Size & Rotate</button>
+        </div>
+
+        <!-- Tab 1: Style Controls -->
+        <div id="subtab-style" class="control-grid">
+          <div class="ctrl-item">
+            <label for="ctrl-fill-mode">Fill Mode</label>
+            <select id="ctrl-fill-mode">
+              <option value="solid">Solid Fill</option>
+              <option value="gradient">Linear Gradient</option>
+              <option value="none">Transparent</option>
+            </select>
+          </div>
+
+          <div class="ctrl-item">
+            <label for="ctrl-fill-color">Primary Fill</label>
+            <div class="color-input-wrap">
+              <input id="ctrl-fill-color" type="color" value="#0078D4"/>
+              <span id="val-fill-color" class="hex-readout">#0078D4</span>
+            </div>
+          </div>
+
+          <div class="ctrl-item" id="accent-color-group">
+            <label for="ctrl-accent-color">2nd / 3D Shade</label>
+            <div class="color-input-wrap">
+              <input id="ctrl-accent-color" type="color" value="#50E6FF"/>
+              <span id="val-accent-color" class="hex-readout">#50E6FF</span>
+            </div>
+          </div>
+
+          <div class="ctrl-item">
+            <label for="ctrl-stroke-color">Outline Color</label>
+            <div class="color-input-wrap">
+              <input id="ctrl-stroke-color" type="color" value="#004578"/>
+              <span id="val-stroke-color" class="hex-readout">#004578</span>
+            </div>
+          </div>
+
+          <div class="ctrl-item">
+            <label for="ctrl-stroke-width">Outline Width (<span id="val-stroke-width">2</span>px)</label>
+            <input id="ctrl-stroke-width" type="range" min="0" max="12" step="0.5" value="2"/>
+          </div>
+
+          <div class="ctrl-item">
+            <label for="ctrl-stroke-style">Outline Style</label>
+            <select id="ctrl-stroke-style">
+              <option value="solid">Solid Line</option>
+              <option value="dashed">Dashed</option>
+              <option value="dotted">Dotted</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tab 2: Transform Controls -->
+        <div id="subtab-transform" class="control-grid hidden">
+          <div class="ctrl-item">
+            <label for="ctrl-width">Width (px)</label>
+            <input id="ctrl-width" type="number" min="24" max="2048" step="4" value="180"/>
+          </div>
+
+          <div class="ctrl-item">
+            <label for="ctrl-height">Height (px)</label>
+            <input id="ctrl-height" type="number" min="24" max="2048" step="4" value="180"/>
+          </div>
+
+          <div class="ctrl-item">
+            <label for="ctrl-rotation">Rotation (<span id="val-rotation">0</span>&deg;)</label>
+            <input id="ctrl-rotation" type="range" min="0" max="360" step="5" value="0"/>
+          </div>
+
+          <div class="ctrl-item">
+            <label for="ctrl-opacity">Opacity (<span id="val-opacity">100</span>%)</label>
+            <input id="ctrl-opacity" type="range" min="10" max="100" step="5" value="100"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Action Footer -->
+      <div class="action-bar">
+        <button id="btn-insert-onenote" class="btn btn-primary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Insert into OneNote</span>
+        </button>
+
+        <div class="export-group">
+          <button id="btn-export-svg" class="btn btn-secondary" type="button" title="Download Vector SVG">SVG</button>
+          <select id="select-png-res" class="res-select" aria-label="PNG Export Resolution" title="PNG Output Resolution">
+            <option value="512">PNG 512px</option>
+            <option value="1024" selected>PNG 1024px</option>
+            <option value="2048">PNG 2048px</option>
+          </select>
+          <button id="btn-export-png" class="btn btn-secondary" type="button" title="Download Transparent High-DPI PNG">PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom SVG Import Modal -->
+    <div id="modal-svg-import" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="modal-import-title">Import Custom SVG</h2>
+          <button id="btn-close-modal" class="icon-btn-sm" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">Upload an <code>.svg</code> file or paste SVG markup. Scripts and external URLs are automatically stripped for security.</p>
+          <input id="file-svg-upload" type="file" accept=".svg,image/svg+xml" class="file-input"/>
+          <textarea id="textarea-svg-code" rows="5" placeholder="<svg viewBox='0 0 100 100'>...</svg>"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-cancel-import" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="btn-confirm-import" class="btn btn-primary" type="button">Load into Studio</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Shape Creator Modal -->
+<div id="modal-custom-shape" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>Custom Shape Creator</h2>
+      <button id="btn-close-custom" class="icon-btn-sm" type="button">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <label for="custom-shape-name">Shape Name</label>
+      <input id="custom-shape-name" type="text" placeholder="My Custom Shape"/>
+
+      <label for="custom-shape-path">SVG Path Data</label>
+      <textarea id="custom-shape-path" rows="6"
+        placeholder="M 10 10 L 90 10 L 50 90 Z"></textarea>
+
+      <p class="modal-desc">
+        Use SVG path commands. Example: M 10 10 L 90 10 L 50 90 Z
+      </p>
+
+      <div id="custom-shape-preview"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="btn-cancel-custom" class="btn btn-secondary" type="button">Cancel</button>
+      <button id="btn-save-custom" class="btn btn-primary" type="button">Save Shape</button>
+    </div>
+  </div>
+</div>
+    <!-- Non-intrusive Toast Notification -->
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  </div>
+
+  <script src="taskpane.js" type="module"></script>
+</body>
+</html>
