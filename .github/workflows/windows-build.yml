@@ -1,0 +1,23 @@
+
+name: Windows Build Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  windows-check:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Check Windows environment
+        run: |
+          Write-Host "Windows cloud runner is working!"
+          Write-Host "OneNote Shape Studio"
+          node --version
+          npm --version
