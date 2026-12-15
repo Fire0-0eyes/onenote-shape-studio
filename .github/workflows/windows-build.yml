@@ -1,5 +1,5 @@
 
-name: Windows Build Check
+name: Windows Desktop Build Tools Check
 
 on:
   workflow_dispatch:
@@ -8,16 +8,29 @@ on:
       - main
 
 jobs:
-  windows-check:
-    runs-on: windows-latest
+  desktop-tools-check:
+    runs-on: windows-2022
 
     steps:
       - name: Download project
         uses: actions/checkout@v4
 
-      - name: Check Windows environment
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Check Windows development tools
+        shell: pwsh
         run: |
-          Write-Host "Windows cloud runner is working!"
-          Write-Host "OneNote Shape Studio"
-          node --version
-          npm --version
+          Write-Host "=== Windows Version ==="
+          Get-ComputerInfo | Select-Object WindowsProductName
+
+          Write-Host "=== MSBuild ==="
+          msbuild -version
+
+          Write-Host "=== .NET Framework 4.8 ==="
+          Test-Path "${env:ProgramFiles(x86)}\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8"
+
+          Write-Host "=== VSTO Build Targets ==="
+          $vsPath = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022"
+          Get-ChildItem $vsPath -Filter Microsoft.VisualStudio.Tools.Office.targets -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -ExpandProperty FullName
