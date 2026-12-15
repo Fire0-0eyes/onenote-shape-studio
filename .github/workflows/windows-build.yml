@@ -31,6 +31,6 @@ jobs:
           Test-Path "${env:ProgramFiles(x86)}\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8"
 
           Write-Host "=== VSTO Build Targets ==="
-          $vsPath = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022"
+          $vsPath = "${env:ProgramFiles}\Microsoft Visual Studio\2022"
           Get-ChildItem $vsPath -Filter Microsoft.VisualStudio.Tools.Office.targets -Recurse -ErrorAction SilentlyContinue |
             Select-Object -ExpandProperty FullName
