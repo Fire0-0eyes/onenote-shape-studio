@@ -1,0 +1,26 @@
+
+{
+  "name": "onenote-shape-studio",
+  "version": "1.0.0",
+  "description": "Lightweight cross-platform OneNote Add-in for vector shapes, 3D geometry, math, and science diagrams.",
+  "main": "src/taskpane/taskpane.js",
+  "scripts": {
+    "generate-icons": "node scripts/generate-icons.js",
+    "validate": "npx office-addin-manifest validate manifest.xml",
+    "start": "npx http-server . -p 3000"
+  },
+  "keywords": [
+    "onenote",
+    "office-addin",
+    "svg",
+    "geometry",
+    "diagrams",
+    "office-js"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "office-addin-dev-certs": "^3.0.1",
+    "office-addin-manifest": "^3.0.1"
+  }
+}
