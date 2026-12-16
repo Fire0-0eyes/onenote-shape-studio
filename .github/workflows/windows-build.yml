@@ -52,3 +52,8 @@ jobs:
           Get-ChildItem $templatePath -Recurse -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -match 'VSTO|Office' } |
             Select-Object -First 10 -ExpandProperty FullName
+
+      - name: Build desktop COM add-in
+        shell: pwsh
+        run: |
+          msbuild src/desktop/OneNoteShapeStudio.csproj /restore /p:Configuration=Release
