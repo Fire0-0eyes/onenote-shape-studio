@@ -57,3 +57,9 @@ jobs:
         shell: pwsh
         run: |
           msbuild src/desktop/OneNoteShapeStudio.csproj /restore /p:Configuration=Release
+
+      - name: Upload desktop add-in DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneNoteShapeStudio-DLL
+          path: src/desktop/bin/Release/net48/OneNoteShapeStudio.dll
