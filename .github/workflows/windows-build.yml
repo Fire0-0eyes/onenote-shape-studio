@@ -62,4 +62,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OneNoteShapeStudio-DLL
-          path: src/desktop/bin/Release/net48/OneNoteShapeStudio.dll
+          path: src/desktop/bin/Release/net48/
