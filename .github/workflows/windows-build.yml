@@ -32,7 +32,7 @@ jobs:
           Test-Path "${env:ProgramFiles(x86)}\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8"
 
           Write-Host "=== Office COM Interop Libraries ==="
-          Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft Visual Studio" -Filter Extensibility.dll -Recurse -ErrorAction SilentlyContinue |
+          Get-ChildItem -Path "${env:ProgramFiles(x86)}","${env:ProgramFiles}" -Filter Extensibility.dll -Recurse -ErrorAction SilentlyContinue |
             Select-Object -First 5 -ExpandProperty FullName
 
           Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft Visual Studio" -Filter Office.dll -Recurse -ErrorAction SilentlyContinue |
