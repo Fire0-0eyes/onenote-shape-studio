@@ -50,5 +50,5 @@ jobs:
           Write-Host "=== VSTO Project Templates ==="
           $templatePath = "${env:ProgramFiles}\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\ProjectTemplates"
           Get-ChildItem $templatePath -Recurse -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match "VSTO|Office" } |
+            Where-Object { $_.Name -match 'VSTO|Office' } |
             Select-Object -First 10 -ExpandProperty FullName
